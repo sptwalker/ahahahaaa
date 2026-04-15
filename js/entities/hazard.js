@@ -2,16 +2,18 @@
 
 import { HazardType } from '../game-state.js';
 
-const WIDTH = window.innerWidth;
-const HEIGHT = window.innerHeight;
+function getWidth() { return window.innerWidth || 800; }
+function getHeight() { return window.innerHeight || 600; }
 
 export function createHazard(type, x, y) {
+  const W = getWidth();
+  const H = getHeight();
   const hazardType = HazardType[type] || HazardType.SMALL_FISH;
   return {
     type: hazardType,
     rawType: type,
-    x: x || Math.random() * (WIDTH - 96) + 48,
-    y: y || Math.random() * HEIGHT * 0.5 + 100,
+    x: x !== undefined ? x : Math.random() * (W - 96) + 48,
+    y: y !== undefined ? y : Math.random() * H * 0.5 + 100,
     w: 48,
     h: 48,
     patrolPath: buildPatrolPath(hazardType),
@@ -23,15 +25,14 @@ export function createHazard(type, x, y) {
 }
 
 function buildPatrolPath(hazardType) {
-  // 为危险物创建固定的巡逻路径
+  const H = getHeight();
+  const W = getWidth();
   const path = [];
   if (hazardType.isBoss) {
-    // 章鱼王在全屏范围内追踪
     return null;
   }
-  // 固定路径：左右巡逻
-  path.push({ x: 100, y: HEIGHT * 0.3 });
-  path.push({ x: WIDTH - 100, y: HEIGHT * 0.3 });
+  path.push({ x: 100, y: H * 0.3 });
+  path.push({ x: W - 100, y: H * 0.3 });
   return path;
 }
 
@@ -57,15 +58,13 @@ export function createHazardsForChapter(chapter) {
 
 export function updateHazard(hazard, playerX, playerY, dt) {
   if (!hazard) return;
+  const W = getWidth();
 
   if (hazard.type.isBoss) {
-    // AI追踪逻辑（章鱼王）
     const dx = playerX - hazard.x;
     hazard.x += Math.sign(dx) * hazard.type.speed * 0.5 * dt;
-    // 限制在屏幕内
-    hazard.x = Math.max(24, Math.min(WIDTH - 72, hazard.x));
+    hazard.x = Math.max(24, Math.min(W - 72, hazard.x));
   } else if (hazard.chasing) {
-    // 追踪模式
     const dx = playerX - hazard.x;
     hazard.x += Math.sign(dx) * hazard.type.speed * 0.7 * dt;
     hazard.chaseTimer -= dt;
@@ -73,7 +72,6 @@ export function updateHazard(hazard, playerX, playerY, dt) {
       hazard.chasing = false;
     }
   } else {
-    // 固定路线巡逻
     if (hazard.patrolPath && hazard.patrolPath.length > 0) {
       const target = hazard.patrolPath[hazard.patrolIndex];
       const dx = target.x - hazard.x;
@@ -85,7 +83,6 @@ export function updateHazard(hazard, playerX, playerY, dt) {
     }
   }
 
-  // 垂直漂浮
   hazard.y += Math.sin(Date.now() / 500 + hazard.animationOffset) * 0.3;
 }
 

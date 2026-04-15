@@ -18,7 +18,10 @@ let hazardList = [];
 let lastTime = 0;
 
 export function init() {
-  console.log('main init');
+  // 隐藏加载画面
+  const loadingEl = document.getElementById('loading');
+  if (loadingEl) loadingEl.style.display = 'none';
+  
   ui.showMenu();
   document.getElementById('start-btn').addEventListener('click', startGame);
 }
@@ -32,7 +35,8 @@ async function startGame() {
   
   try {
     await audio.initAudio();
-    document.getElementById('volume-debug').style.display = 'flex';
+    const volDebug = document.getElementById('volume-debug');
+    if (volDebug) volDebug.style.display = 'flex';
   } catch (e) {
     console.error('麦克风初始化失败:', e);
   }
@@ -55,7 +59,6 @@ async function startGame() {
   state.setState(s => ({ ...s, playerData: playerObj, phase: 'playing' }));
   
   // 生成宝物和危险物
-  const chapterConfig = getChapterConfig(gameState.chapter);
   treasureList = treasure.spawnTreasures(gameState.chapter, 15);
   hazardList = hazard.createHazardsForChapter(gameState.chapter);
   
@@ -149,8 +152,8 @@ function gameLoop(now) {
   if (volVal) volVal.textContent = volDisplay;
   
   // 通关检测
-  const chapterConfig = getChapterConfig(state.getState().chapter);
-  if (state.getState().depth >= chapterConfig.targetDepth) {
+  const chConfig = getChapterConfig(state.getState().chapter);
+  if (state.getState().depth >= chConfig.targetDepth) {
     state.setState(s => ({ ...s, phase: 'chapter_clear' }));
     ui.showChapterClear(state.getState());
     return;
