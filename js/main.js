@@ -25,6 +25,7 @@ async function startGame() {
   try {
     await audio.initAudio();
     await camera.initCamera();
+    document.getElementById('volume-debug').style.display = 'flex';
   } catch (e) {
     console.error('初始化失败:', e);
   }
@@ -49,6 +50,9 @@ function gameLoop(now) {
   ui.updateHUD(state.getState());
   renderer.clear();
   renderer.drawPlayer(playerData);
+  const volDisplay = Math.round(volume * 100);
+  document.getElementById('volume-bar-fill').style.width = volDisplay + '%';
+  document.getElementById('volume-value').textContent = volDisplay;
   requestAnimationFrame(gameLoop);
 }
 
