@@ -43,3 +43,17 @@ body { background: #0a0a1a; color: #e0e0e0; font-family: 'Segoe UI', 'PingFang S
   transition: width 0.05s;
 }
 #volume-value { color: #00d4ff; min-width: 40px; text-align: right; }
+
+/* 摄像头调试信息 */
+#camera-info {
+  position: fixed;
+  top: 60px;
+  right: 10px;
+  background: rgba(0,0,0,0.7);
+  color: #00d4ff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  z-index: 1000;
+  display: none;
+}
